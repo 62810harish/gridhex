@@ -12,6 +12,8 @@ p.add_argument('--read',metavar='ID_OR_PATH',help='Exact catalog ID or path with
 p.add_argument('--start',type=int,default=1)
 p.add_argument('--limit',type=int,default=6)
 p.add_argument('--lines',type=int,default=45)
+p.add_argument('--json', action='store_true', help='Return catalog matches in JSON')
+p.add_argument('--explain', action='store_true', help='Show matched concepts for each result')
 p.add_argument('--db',type=Path,default=Path(os.environ.get('GRIDHEX_ECC_DB') or Path.home()/'.cache'/'gridhex-ecc'/'reference.sqlite'))
 args=p.parse_args()
 def tokenize(s):return re.findall(r'[^\W_]+',s.casefold())
@@ -28,6 +30,8 @@ def con():
     if revision!=(catalog['revision'],):p.error('Index revision differs from the catalog')
     return db
 guides={d['id']:d for d in catalog['guides']}
+if (args.all or args.read) and (args.json or args.explain):
+    p.error('Use --json or --explain with catalog lookup only')
 if args.read:
     k=guides.get(args.read,{}).get('path',args.read)
     db=con()
@@ -45,22 +49,17 @@ elif args.all:
     if not results:print('No matching file. Try fewer terms.')
 else:
     if not terms and not args.kind:p.print_help();sys.exit(0)
-    scored=[]
-    for key,d in guides.items():
-        if args.kind and d['kind']!=args.kind:continue
-        a=tokenize(d['name']);b=tokenize(d['summary']);h=tokenize(' '.join(d['topics']))
-        def weight(s):
-            for bag,pts in [(a,12),(b,5),(h,2)]:
-                if s in bag:return pts
-                if len(s)>2 and any(t.startswith(s) or (len(t)>2 and s.startswith(t)) for t in bag):return pts*.65
-            return 0
-        aliases={'review':'code-reviewer','tester':'e2e-runner','test':'e2e-runner','optimizer':'harness-optimizer','fix':'build-error-resolver','blender':'blender-motion-state-inspection','animation':'blender-motion-state-inspection','editing':'video-editing','shorts':'short-video-distribution','reels':'short-video-distribution','debug':'orch-fix-defect','debugging':'orch-fix-defect','tdd':'tdd-workflow','test driven':'tdd-workflow','test driven development':'tdd-workflow','architecture':'architect','testing':'verification-loop','research':'deep-research','plan':'plan','storyboard':'video-editing','animation contact':'blender-motion-state-inspection','contact':'blender-motion-state-inspection'}
-        bonus=65 if aliases.get(' '.join(terms))==d['name'] else 0
-        vals=[weight(s) for s in terms]
-        if terms and not bonus and not any(vals):continue
-        score=bonus+sum(vals)+15*all(vals)+50*(terms==a)+3*(d['kind']=='skill')
-        scored.append((-score,key))
-    for _,key in sorted(scored)[:args.limit]:
-        d=guides[key]
-        print(key,'—',d['summary'],'\n ',url(d['path']))
-    if not scored:print('No catalog match. Try --all with fewer words.')
+    from search_core import load_index, rank
+    items = catalog['guides']
+    matches = rank(items, load_index(items), args.query, args.kind)[:args.limit]
+    results = [dict(d, url=url(d['path']), matched=words, score=score)
+               for score, _, d, words in matches]
+    if args.json:
+        print(json.dumps(results, ensure_ascii=False, indent=2))
+    else:
+        for d in results:
+            print(d['id'], '—', d['summary'], '\n ', d['url'])
+            if args.explain:
+                print('  Matched', ', '.join(d['matched']) or 'exact shortcut or filter')
+        if not results:
+            print('No catalog match. Try a shorter description or --all with the optional index.')
