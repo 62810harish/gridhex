@@ -1,50 +1,54 @@
-# GridHex ECC and the original ECC
+# GridHex ECC 2 · Review and evidence
 
-**Use GridHex for a ChatGPT brief or a focused media check. Use the original ECC for a full engineering workflow.** The original project already includes a [Codex configuration](https://github.com/affaan-m/ECC/tree/957202ab354defc87beb1eca755de696de8e5098/.codex) and a [native Codex setup path](https://github.com/affaan-m/ECC/tree/957202ab354defc87beb1eca755de696de8e5098#readme).
+**GridHex ECC 2 is a local creative toolkit and a ChatGPT workflow library.** The original [ECC](https://github.com/affaan-m/ECC/tree/957202ab354defc87beb1eca755de696de8e5098) is a broader engineering system with native Codex support, hooks and multiple integrations.
 
-## What is included
+## Finding the right guide
 
-| Capability | GridHex | Original ECC |
-| --- | --- | --- |
-| Task guidance | One installed skill with six perspectives for one assistant | 329 primary skill documents and 72 agent definitions in the source tree |
-| Commands and rules | Summaries and links for 99 command guides and 122 rule files including the index | Full definitions and guides, with availability depending on the host |
-| Execution | Three local scripts for lookup, media inspection and Blender contact checks | Wider automation, hook configuration and platform integrations |
-| ChatGPT | One attachable text file, project instructions and a local prompt browser | Source material and supported coding integrations |
-| Source access | 622 short records, optional full-text index | Full 5,269-file tree at the compared revision |
+A hit means at least one preselected guide ID appeared in the first three results. The same target IDs and prompts were used for both versions. A miss can still include a useful alternative. These are author-selected examples, with no user study or model intelligence benchmark.
 
-## Review score
-
-These are editorial ratings for a reusable toolkit. Both columns use the same five equally weighted criteria. They describe scope and practical use. No model speed or intelligence benchmark was run.
-
-| Criterion | GridHex | Original | Reason |
+| Sample | V1 | V2 after improvements | V2 result on first exposure |
 | --- | ---: | ---: | --- |
-| Depth of included source material | 7 | 10 | GridHex keeps the guide index and links. Full text needs an extra download. |
-| Automation and integrations | 4 | 10 | GridHex has three task scripts. ECC has broader host integrations and configurable hooks. |
-| Starting from an ordinary ChatGPT chat | 9 | 6 | The GridHex one-file handoff takes less setup for this use case. |
-| Repeatable checks and test coverage | 7 | 9 | The local fixtures are specific and limited. The original has 693 files under tests, which were inspected by inventory only. |
-| Practical guidance and discovery | 8 | 9 | GridHex has an offline prompt browser and useful diagnostics. Short, informal searches still miss guides. ECC supplies full guides and platform documentation. |
-| **Total** | **35/50** | **44/50** | **7.0/10 and 8.8/10** |
+| [12 original queries](tests/relevance.py) | 6/12 | 12/12 | Known during design |
+| [30 additional tasks](tests/tasks.py) | 18/30 | 30/30 | Known during design |
+| [20 follow-up queries](tests/followup.py) | 7/20 | 20/20 | 17/20 before adjusting for three misses |
+| **Total on these known cases** | **31/62** | **62/62** | **The final sample is a regression suite.** |
 
-## Verification
+The first result was an accepted guide for 55 of the 62 final queries. V2 normalizes common terms, discounts generic words and combines guide names, topic vocabulary, descriptions and heading keywords. The browser and Python tools share the same term weights. The first follow-up run missed camera shake, documentary verification and exception handling. Those concepts were then expanded. The final result cannot predict accuracy on unfamiliar prompts, new languages or another model.
 
-Compared the [catalog source](https://github.com/affaan-m/ECC/tree/3811632ed105eec8e4767e44ac5a667bc7ca6b7d) to [the upstream revision checked](https://github.com/affaan-m/ECC/tree/957202ab354defc87beb1eca755de696de8e5098). All 622 primary source files were byte-identical across these two revisions. Only [control-pane state](https://github.com/affaan-m/ECC/blob/957202ab354defc87beb1eca755de696de8e5098/scripts/lib/control-pane/state.js) and [its test](https://github.com/affaan-m/ECC/blob/957202ab354defc87beb1eca755de696de8e5098/tests/lib/control-pane-state.test.js) changed. This verifies source freshness for the catalog scope. The summaries are shorter than the original guides.
+The original set of 15 targeted shortcut checks is separate and includes explicit mappings. The original ECC runtime was not scored on these queries. It does not use the GridHex ranker.
 
-To repeat the inventory check, use the source ZIPs for both commits from GitHub codeload.
+## Same five review criteria
+
+These are editorial judgments about the packaged products. Scores are equally weighted. The original's score is based on a source inspection, without running its installation or complete suite.
+
+| Criterion | GridHex V1 | GridHex V2 | ECC | Basis |
+| --- | ---: | ---: | ---: | --- |
+| Depth of source material | 7 | 8 | 10 | Added keyword coverage across primary guides. Complete source bodies still need the optional index or GitHub. |
+| Automation and integrations | 4 | 7 | 10 | Added a batch report, grip and foot tracking, a staged Git review, preflight and a test runner. Upstream has wider integration and lifecycle support. |
+| Starting from an ordinary ChatGPT chat | 9 | 9 | 6 | Single-file guidance, symptom examples, prompt generation and project instructions. Local execution depends on tool access. |
+| Repeatable checks and coverage | 7 | 9 | 9 | Media failures, a staged-index fixture, a moving prop test, the search suite and UI logic now have runnable checks. |
+| Practical guidance and discovery | 8 | 9 | 9 | Explanations and searchable topics improve discovery. Some tasks still need the second or third result. |
+| **Total** | **35/50** | **42/50** | **44/50** | **7.0, 8.4 and 8.8 out of 10** |
+
+## What ran
+
+- 18 Python tests passed with Git, FFmpeg and FFprobe. Tests include malformed media, a wrong aspect ratio, silent required audio, a freeze, a black interval, invalid code, input preservation and refusal to overwrite a report.
+- A Node.js simulated document tested the six starter buttons, four filters, prompt copying, the updated ranking and the empty-results state. This does not check every browser or display size.
+- Blender 5.2.1 detected an intersection on frame 2 in a proxy scene. A separate moving card test found 0.08 scene units of relative grip drift on frame 2. Neither warning remained after the fixture was corrected. A six-frame real scene sample was also checked. Its file digest was unchanged. These samples establish basic operation only.
+- Two private vertical exports decoded. One produced four quiet intervals for review. Neither file nor its report is included in the repository.
+- The offline index contains 5,269 paths and 5,217 nonempty text bodies. All 622 primary guide files were identical between [the pinned source](https://github.com/affaan-m/ECC/tree/3811632ed105eec8e4767e44ac5a667bc7ca6b7d) and [the compared source](https://github.com/affaan-m/ECC/tree/957202ab354defc87beb1eca755de696de8e5098). Only the control pane state script and its test differed.
+
+## Reproduce the checks
+
+Use [the V1 source](https://github.com/62810harish/gridhex/tree/2d4ddb1f78fd7e30614dd10c0207eb8794bc1740) as a separate checkout when comparing releases. Run the following at the root of V2.
 
 ```sh
+python tests/relevance.py
+python tests/tasks.py --brief
+python tests/followup.py --brief
+python tests/tasks.py --root "path/to/v1" --brief
+python tests/followup.py --root "path/to/v1" --brief
 python tools/compare_source.py "path/to/pinned.zip" "path/to/candidate.zip"
 ```
 
-| Check | Observed result |
-| --- | --- |
-| Distribution tests | 8 passed, including field parity for all 622 records across the HTML, text and JSON files. The text version intentionally keeps up to three topics per record. |
-| Offline browser logic | 6 starters, 4 filters and both prompt formats passed in a simulated document. |
-| Targeted lookup examples | All 15 returned the expected first result. Several rely on explicit keyword mappings. |
-| Additional query sample | 6 of 12 found a preselected guide in the first three results. See [the exact queries and targets](tests/relevance.py). |
-| Optional index | Rebuilt 5,269 paths and 5,217 nonempty text bodies from the verified ZIP. |
-| Video | A local 44-second 1080 × 1920 file decoded with audio. The validator rejected wrong aspect and duration. The film is excluded from the distribution. |
-| Blender 5.2.1 | Two proxy boxes intersected only on frame 2. The revised motion had zero intersections across the three sampled frames. |
-
-The 12-query sample is small and uses specific target IDs. For example, “fix broken CI” returned a related build-fix guide that was outside the accepted list. “Watermark crop” found nothing. “Review TS code” missed the TypeScript reviewer. The optional full-text search surfaced the PostgreSQL guide for “slow SQL queries”.
-
-**Priority for the next version** — improve short-query matching and compare the revised search on fresh prompts. More tests with real character rigs would make contact-check results more useful. The original ECC runtime and its full test suite were not run.
+To regenerate the lightweight keyword data, use `python tools/build_sections.py "path/to/pinned.zip"` followed by `python tools/sync_library.py`. The section builder checks the original ZIP digest and collects heading terms. It does not execute the archive contents.

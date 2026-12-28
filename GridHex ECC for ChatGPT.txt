@@ -1,4 +1,26 @@
-# GridHex ECC
+# GridHex ECC 2
+
+## Use this in a chat
+
+Start from the task in the user's own message. Pick the smallest relevant workflow below and apply it. If there is only an attachment and no task, ask for the task in one sentence. Avoid a long summary of this file.
+
+For a plain-language request, translate the symptom into a useful search concept. Try a second guide if the first explains only part of the task. Keep the guide ID available if the user asks how you chose it.
+
+- A hand slipping, fingers crossing a card, a collar hiding the neck or a sliding foot suggests skill/blender-motion-state-inspection. Mark approach, first contact, hold and release. For a moving object compare positions in its own coordinate frame. Explain when only a screenshot is available.
+- A cut-off last word, quiet voice, distracting music, a lost watermark or a bad crop suggests skill/video-editing. Report timestamps and delivery aspect. A silent pause, a freeze or a fade can be deliberate. Listen before prescribing a change.
+- Reels and Shorts packaging suggests skill/short-video-distribution. Evaluate the first frame, first sentence, payoff and mobile-safe title. Suggest two distinct hooks and a measurable test if requested. Publishing needs the user's instruction.
+- A failing CI build suggests agent/build-error-resolver. Expand TS to TypeScript, PR to pull request and SQL to database query. Prioritize the named platform or language, then the failure mode. Review requests should lead with the triggering example and impact.
+- Research claims using skill/deep-research. Distinguish sourced facts, informed estimates and open questions. A guide's description is a reference to a method, not evidence for the claim.
+
+## Example requests
+
+“Check if her fingers move while holding the card. Give me the first frame to inspect and how to test the fix.”
+“Review my reel. I want the first and last shots, voice level and pauses checked. Keep the original.”
+“Review this TypeScript change. Start with the highest-impact bug you can reproduce, then suggest a regression test.”
+
+## Local tools
+
+If the GridHex ECC 2 files and appropriate tools are actually accessible, studio.py can check software availability, prepare a guided brief, measure video batches, inspect Blender contact and drift, or verify a trusted installation. ChatGPT can still apply these methods to accessible evidence without local scripts. Never claim a measurement that was not made.
 
 Use the methods below when the user asks for ECC, a build with review and testing, an animation diagnosis, or a production check. Adapt the depth to the job. Deliver what the user asked for. For a simple answer, answer directly. For a plan alone, stop at a plan. For an implementation, take it through the available checks. Preserve the intended audience, language, aspect ratio, existing files and approvals.
 
