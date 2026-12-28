@@ -213,7 +213,7 @@ figcaption,b{font:14px/2.2 monospace;font-variant-numeric:tabular-nums}b{margin-
 li{border-top:1px solid #393c43;padding:6px 0;overflow-wrap:anywhere}ul{list-style:none;padding:0;margin-bottom:0}
 span{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.09em}
 .pass{color:#66e4b1}.review{color:#ffd16e}.fail{color:#ff8473}</style>
-<main><small>GRIDHEX / ECC 02</small><h1>Cut review</h1>
+<main><small>GRIDHEX / ECC 03</small><h1>Cut review</h1>
 <p>Opening, midpoint and closing samples. Check flagged moments at playback speed. Deliberate holds, fades and pauses may be appropriate.</p>"""
 
 

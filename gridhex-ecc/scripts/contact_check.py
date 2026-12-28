@@ -129,6 +129,7 @@ try:
         if not a.track and (a.relative_to or a.vertex is not None or a.bone):
             p.error('Tracking options require --track')
         if a.inventory or not (a.pair or a.track):
+            result.update(start=s.frame_start, end=s.frame_end, fps=s.render.fps/s.render.fps_base)
             result['meshes']=[x.name for x in s.objects if x.type=='MESH']
             result['rigs']={x.name:[b.name for b in x.pose.bones] for x in s.objects if x.type=='ARMATURE'}
         if a.pair or a.track:

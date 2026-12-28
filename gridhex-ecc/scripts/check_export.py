@@ -36,7 +36,7 @@ def dur(x):
     try:return float(x.get('duration',''))
     except (TypeError,ValueError):return None
 duration=dur(v) or dur(pr['format'])
-report={'file':Path(path).name,'encoded_size':[w,h],'display_aspect':str(display).replace('/',':'),'rotation':rot,'seconds':duration,'fps':v.get('avg_frame_rate'),'audio_streams':len(au),'decode':'not run'}
+report={'file':Path(path).name,'encoded_size':[w,h],'display_aspect':f'{display.numerator}:{display.denominator}','rotation':rot,'seconds':duration,'fps':v.get('avg_frame_rate'),'audio_streams':len(au),'decode':'not run'}
 issues=[];notes=[]
 if args.ratio is not None:
     try:
