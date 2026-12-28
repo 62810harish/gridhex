@@ -1,4 +1,12 @@
-# GridHex ECC 2 · Review and evidence
+# GridHex ECC 3 · Evidence
+
+V3 adds a Windows panel, file and project selection, one saved project note, OCR, one-shot dictation, launcher buttons, in-app Blender measurements, local video review and an optional online review dialog. [Desktop setup and limitations](DESKTOP.md)
+
+The V3 test file covers routing, restricted input, project memory, size limits, staged user choices, desktop rendering, video verification, preview privacy, search, separate reviewer errors and Windows OCR. Online calls are simulated. The Windows speech check uses synthetic speech separately from the test suite. The shipped tests do not need private footage.
+
+**What the results mean.** Tests check specific features and failure paths. They do not demonstrate a perfect assistant, unattended desktop control or a performance advantage over the upstream ECC project. The V2 score below is historical. V3 has no independent product rating.
+
+## V2 comparison archive
 
 **GridHex ECC 2 is a local creative toolkit and a ChatGPT workflow library.** The original [ECC](https://github.com/affaan-m/ECC/tree/957202ab354defc87beb1eca755de696de8e5098) is a broader engineering system with native Codex support, hooks and multiple integrations.
 

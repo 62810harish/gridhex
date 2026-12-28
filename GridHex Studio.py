@@ -56,7 +56,7 @@ def main():
     import tkinter as tk
     from tkinter import filedialog, messagebox
     app = tk.Tk()
-    app.title("GridHex ECC 2  /  Cut review")
+    app.title("GridHex ECC 3  /  Cut review")
     dark, card, ink, muted, accent = "#111316", "#202329", "#faf7ef", "#b4bbc3", "#ff8052"
     app.configure(bg=dark)
     app.minsize(570,510)
@@ -133,7 +133,7 @@ def main():
         else:
             app.destroy()
 
-    label(body, "GRIDHEX    /    ECC 02", accent, 10, True)
+    label(body, "GRIDHEX    /    ECC 03", accent, 10, True)
     label(body, "Cut review", ink, 27, True)
     label(body, "Check the picture, pauses and final frame before publishing.", muted)
     choose_button = button(body,"Choose videos…",choose)

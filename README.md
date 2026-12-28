@@ -1,12 +1,22 @@
-# GridHex ECC 2
+# GridHex ECC 3
 
-**Describe a problem in your own words. Find a guide, prepare a prompt, or run a local check.**
+**Use GridHex Desk to check a video, inspect a Blender scene or read an error from another app on Windows.** The same kit includes a searchable library of 622 workflow references, a Codex skill and a text file for ChatGPT.
 
-GridHex ECC is an independent ChatGPT and Codex adaptation of [Affaan Mustafa’s ECC](https://github.com/affaan-m/ECC). It includes a searchable catalog of 622 reference documents, one Codex skill and a set of local tools for video, Blender and Git. The scripts work on local files. They do not publish or upload them.
+[Download the ZIP](https://github.com/62810harish/gridhex/archive/refs/heads/main.zip) · [Desktop guide](DESKTOP.md) · [ChatGPT file](https://raw.githubusercontent.com/62810harish/gridhex/main/GridHex%20ECC%20for%20ChatGPT.txt) · [Evidence and limits](COMPARISON.md)
 
-[Download the complete ZIP](https://github.com/62810harish/gridhex/archive/refs/heads/main.zip) · [Get the ChatGPT text file](https://raw.githubusercontent.com/62810harish/gridhex/main/GridHex%20ECC%20for%20ChatGPT.txt) · [Results and limitations](COMPARISON.md)
+![GridHex Desk](desktop/desk.png)
 
-## Start with one task
+## First launch on Windows
+
+Extract the ZIP and double-click **Start GridHex.cmd**. With Python 3.11–3.14 on PATH, the launcher sets up a separate desktop environment. Choose a project folder and enter **Check my latest reel**. Verify the selected clip and target format before running the check. FFmpeg and FFprobe are required for video review.
+
+To see text from another app, use **Win + Shift + S** and select an area. Click **Paste snip**, then **Read image**. Or click the microphone and dictate one request. Confirm the transcript before running it.
+
+Local checks preserve originals. **Ask Codex** is a separate online action with a preview and an optional three-review mode. It requires a signed-in Codex CLI. The desktop app opens selected applications and websites. It does not publish, schedule or control every desktop application. [Read about supported actions and privacy](DESKTOP.md).
+
+GridHex is an independent adaptation of [Affaan Mustafa’s ECC](https://github.com/affaan-m/ECC). The catalog provides reference material. It does not activate the original host integrations.
+
+## Other ways to start
 
 | I want to… | First step |
 | --- | --- |

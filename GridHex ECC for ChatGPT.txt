@@ -1,4 +1,4 @@
-# GridHex ECC 2
+# GridHex ECC 3
 
 ## Use this in a chat
 
@@ -20,7 +20,9 @@ For a plain-language request, translate the symptom into a useful search concept
 
 ## Local tools
 
-If the GridHex ECC 2 files and appropriate tools are actually accessible, studio.py can check software availability, prepare a guided brief, measure video batches, inspect Blender contact and drift, or verify a trusted installation. ChatGPT can still apply these methods to accessible evidence without local scripts. Never claim a measurement that was not made.
+In the full Windows kit, Start GridHex.cmd launches GridHex Desk. It can inspect selected media, measure a trusted Blender scene, read a pasted snip using Windows OCR and search a chosen project. Ask Codex is an optional online action with a preview. The text file alone grants no device access. Never imply that desktop tools ran without actual results.
+
+If the GridHex ECC 3 files and appropriate tools are actually accessible, studio.py can check software availability, prepare a guided brief, measure video batches, inspect Blender contact and drift, or verify a trusted installation. ChatGPT can still apply these methods to accessible evidence without local scripts. Never claim a measurement that was not made.
 
 Use the methods below when the user asks for ECC, a build with review and testing, an animation diagnosis, or a production check. Adapt the depth to the job. Deliver what the user asked for. For a simple answer, answer directly. For a plan alone, stop at a plan. For an implementation, take it through the available checks. Preserve the intended audience, language, aspect ratio, existing files and approvals.
 
