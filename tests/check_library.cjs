@@ -24,3 +24,25 @@ store.kind.value='command';store.kind.onchange();assert.equal(store.matches.chil
 store.kind.value='rule';store.kind.onchange();assert.equal(store.matches.children.length,122)
 store.kind.value='skill';store.kind.onchange();assert.equal(store.matches.children.length,329)
 console.log('PASS offline interface logic, 6 starter prompts, 4 filters and copy text for both targets')
+
+// V2. Confirm the same vocabulary is used in search, prompt preview and copy.
+const search = q => {store.search.value=q;store.search.oninput();return store.matches.children[0]?.dataset.id}
+store.kind.value=''
+store.task.value=''
+for(const [q,id] of [['review TS code','agent/typescript-reviewer'],['watermark crop','skill/video-editing'],
+ ['my armature wrist goes through the book','skill/blender-motion-state-inspection'],
+ ['skill/python-testing','skill/python-testing'],['audit a Python pull request','agent/python-reviewer']]){
+ assert.equal(search(q),id)
+ assert.ok(store.out.value.includes(q))
+ assert.equal(store.chat.disabled,false)
+}
+const last=captured
+assert.equal(search('zzzqvxynonsense'),undefined)
+assert.equal(store.out.value,'')
+assert.equal(store.chat.disabled,true)
+store.chat.click();assert.equal(captured,last)
+assert.doesNotThrow(()=>search('constructor'))
+assert.equal(search('blender'),'skill/blender-motion-state-inspection')
+store.task.value='My editorial brief';store.task.oninput();search('voice music')
+assert.ok(store.out.value.includes('My editorial brief'))
+console.log('PASS V2 natural language search, prompt preservation and empty-result clearing')
