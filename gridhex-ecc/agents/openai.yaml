@@ -1,0 +1,4 @@
+interface:
+  display_name: "GridHex ECC"
+  short_description: "Plan, build and verify software and creative projects"
+  default_prompt: "Use $gridhex-ecc to plan, build, review and test my project against a concrete acceptance check."
