@@ -32,6 +32,8 @@ class Result:
     matches: tuple = ()
     scene: tuple | None = None
     samples: tuple = ()
+    timeline_input: tuple | None = None
+    linked_scene: Path | None = None
 
 
 def route(request):
@@ -56,6 +58,15 @@ def route(request):
         return "guide"
     if s in {"check tools", "doctor", "system check", "check setup", "check my setup", "diagnostics"}:
         return "doctor"
+    if s in ("saved projects", "switch project", "open projects", "show projects", "projects"):
+        return "projects"
+    if s in ("watch exports", "watch my exports", "watch folder", "watch this folder", "monitor exports"):
+        return "watch"
+    if s in ("stop watching", "stop watching exports", "stop monitoring"):
+        return "stop"
+    if re.match(r"^(make|create|format|resize|prepare|convert|fix|render|deliver|export)\b", s) and re.search(
+            r"\b(cop(y|ies)|shorts?|reels?|vertical|landscape|verticals?|horizontal|widescreen|both|9[:x]16|16[:x]9|delivery|deliveries|4[:x]5|1[:x]1)\b", s):
+        return "deliver"
     if re.search(r"\b(screenshot|screen text|ocr|clipboard|read screen|read my screen)\b", s):
         return "ocr"
     if re.search(r"\b(staged|git|commit)\b", s):
@@ -167,6 +178,7 @@ def studio(*args, accepted=(0,)):
 def review(paths, aspect=None, base=REVIEWS, seconds=None, audio=True, previews=True):
     if not paths or not all(p.is_file() and p.suffix.lower() in MOVIES for p in paths):
         raise ValueError("Attach only video files for an export check.")
+    initial = paths[0].stat() if len(paths)==1 else None
     dest = base / datetime.now().strftime("%Y-%m-%d %H-%M-%S-%f")
     args = ["review", *[p.resolve() for p in paths], "--out", dest]
     if audio:
@@ -197,9 +209,15 @@ def review(paths, aspect=None, base=REVIEWS, seconds=None, audio=True, previews=
         samples = tuple(re.findall(r'<img alt="Frame near ([0-9.]+) seconds" src="data:image/jpeg;base64,([A-Za-z0-9+/=]+)">', page))[:3]
     suggestion = ("Open the report to inspect flagged times. Fades and pauses can be intentional."
                   if counts[1] or counts[2] else "No automatic flags. Play the opening and ending to check the cut by ear.")
+    link = None
+    if initial and rows[0].get("decode") == "passed" and rows[0].get("events"):
+        final = paths[0].stat()
+        key = (initial.st_size,initial.st_mtime_ns)
+        if key == (final.st_size, final.st_mtime_ns):
+            link = (paths[0].resolve(), rows[0], key)
     return Result(f"{counts[0]} passed    /    {counts[1]} to review    /    {counts[2]} failed",
                   "\n".join(lines) + "\n" + suggestion,
-                  report=dest/"index.html", samples=samples)
+                  report=dest/"index.html", samples=samples, timeline_input=link)
 
 
 def inspect_scene(path):

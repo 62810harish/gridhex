@@ -9,7 +9,7 @@ from PySide6.QtGui import (QPainter, QDesktopServices, QIcon, QImage, QImageRead
                            QPixmap, QPalette, QColor)
 from PySide6.QtWidgets import (QApplication, QWidget, QFileDialog, QMessageBox, QPlainTextEdit,
                                QListWidget, QSizePolicy, QStyleFactory)
-from . import core, dialogs
+from . import core, dialogs, workspace
 from .style import STYLE, Wave, box, button, label, frame, logo, draw_svg
 
 
@@ -72,15 +72,18 @@ def filmstrip(samples):
 
 
 class Worker(QThread):
-    def __init__(self, fn, parent):
+    update = Signal(str)
+
+    def __init__(self, fn, parent, progress=False):
         super().__init__(parent)
         self.fn = fn
+        self.progress = progress
         self.result = None
         self.error = None
 
     def run(self):
         try:
-            self.result = self.fn()
+            self.result = self.fn(self.update.emit) if self.progress else self.fn()
         except Exception as exc:
             self.error = str(exc) or type(exc).__name__
 
@@ -102,37 +105,40 @@ class Composer(QPlainTextEdit):
             super().keyPressEvent(event)
 
 
-class Desk(QWidget):
-    def __init__(self):
+class Desk(workspace.Workspace, QWidget):
+    def __init__(self, shelf=None):
         super().__init__()
         self.setObjectName("desk")
-        self.setWindowTitle("GridHex Desk   ·   ECC 3")
+        self.setWindowTitle("GridHex Desk   ·   ECC 4")
         self.setAcceptDrops(True)
         self.job = self.scene = self.report = self.image = None
         self.sheet = None
         self.paths = []
         self.matches = ()
         self.last_text = ""
-        directory, self.note = core.load_state()
-        self.folder = Path(directory) if directory else None
+        self.init_workspace(shelf)
+        self.watched_report = None
         self.resize(1040,735)
         self.setMinimumSize(880, 645)
         outer = box(self,0,0,True)
         side = frame("side")
         side.setFixedWidth(221)
         outer.addWidget(side)
-        rail = box(side,19,4)
+        rail = box(side,16,1)
         rail.addSpacing(8)
         rail.addWidget(logo())
-        rail.addSpacing(29)
+        rail.addSpacing(16)
         rail.addWidget(label("WORKSPACE","section"))
         rail.addSpacing(5)
         self.project = button("",self.choose_folder,"folder","nav")
         rail.addWidget(self.project)
-        rail.addWidget(button("Project notes",self.notes,"notes","nav"))
+        rail.addWidget(button("Saved projects",self.saved_projects,"book","nav"))
+        rail.addWidget(button("Project settings",self.notes,"notes","nav"))
+        self.monitor = button("Watch exports", self.toggle_watch, "pulse", "nav")
+        rail.addWidget(self.monitor)
         rail.addWidget(button("Review folder",lambda:self.open_target("reports"),"film","nav"))
         rail.addWidget(button("Forget project",self.forget,"close","nav"))
-        rail.addSpacing(22)
+        rail.addSpacing(13)
         rail.addWidget(label("APPS","section"))
         rail.addSpacing(5)
         for key, cap, glyph in [("blender","Blender","cube"), ("studio","YouTube Studio","yt"),
@@ -142,8 +148,8 @@ class Desk(QWidget):
         rail.addWidget(button("Check staged files",lambda:self.act("audit"),"git","nav"))
         rail.addWidget(button("Workflow library",lambda:self.open_target("library"),"book","nav"))
         rail.addWidget(button("Check tools",lambda:self.act("doctor"),"pulse","nav"))
-        rail.addSpacing(10)
-        rail.addWidget(label("  ECC    /    03","section"))
+        rail.addSpacing(5)
+        rail.addWidget(label("  ECC    /    04","section"))
         self.refresh_project()
 
         body = box(None,30,14)
@@ -161,7 +167,7 @@ class Desk(QWidget):
         editor = box(panel,15,6)
         self.input = Composer()
         self.input.setObjectName("composer")
-        self.input.setPlaceholderText("Try “Check my latest reel” or “Find Both Hands”")
+        self.input.setPlaceholderText("Try “Make both copies” or “Check my latest reel”")
         self.input.setAccessibleName("Request")
         self.input.setFixedHeight(56)
         self.input.submitted.connect(self.submit)
@@ -185,8 +191,8 @@ class Desk(QWidget):
         body.addWidget(panel)
         row = box(horizontal=True,space=10)
         self.tiles = []
-        for key, title, glyph in [("review","Check export","film"),("scene","Inspect scene","cube"),
-                                  ("ocr","Read image","camera"),("find","Find files","lens")]:
+        for key, title, glyph in [("review","Check export","film"),("deliver","Make copies","copy"),
+                                  ("scene","Inspect 3D","cube"),("ocr","Read image","camera"),("find","Find files","lens")]:
             tile = button(title, lambda k=key:self.act(k),glyph,"tile")
             row.addWidget(tile,1)
             self.tiles.append(tile)
@@ -201,6 +207,10 @@ class Desk(QWidget):
         self.copy = button("Copy",self.copy_text,"copy")
         self.copy.hide()
         header.addWidget(self.copy)
+        self.marker_input = self.linked_scene = None
+        self.markers = button("Timeline",self.make_timeline,"film",tip="Create a new Blender sequence with review markers")
+        self.markers.hide()
+        header.addWidget(self.markers)
         self.follow = button("",self.follow_result)
         self.follow.hide()
         header.addWidget(self.follow)
@@ -217,7 +227,7 @@ class Desk(QWidget):
         self.output.setObjectName("readout")
         self.output.setReadOnly(True)
         self.output.setMinimumHeight(42)
-        self.output.setPlainText("Drop in a clip or Blender scene, or choose a project folder to find files.\n\n"
+        self.output.setPlainText("Drop in a video to check it or make vertical and widescreen copies. Your original stays intact.\n\n"
                                  "For help with another app, press Win + Shift + S, select an area and paste it here. "
                                  "Read the text locally or ask Codex to review the image.")
         line.addWidget(self.output,1)
@@ -231,6 +241,9 @@ class Desk(QWidget):
         footer = box(horizontal=True)
         self.state = label("●   Local tools","on")
         footer.addWidget(self.state)
+        self.watch_result = button("Last check",lambda:self.open_target("watched"),kind="nav")
+        self.watch_result.hide()
+        footer.addWidget(self.watch_result)
         footer.addStretch()
         self.pin = button("Keep on top",self.pin_window,kind="nav")
         self.pin.setCheckable(True)
@@ -238,6 +251,11 @@ class Desk(QWidget):
         footer.addStretch()
         footer.addWidget(label("Enter to run     /     Shift + Enter for a new line","muted"))
         body.addLayout(footer)
+        if self.profile:
+            self.show_result(core.Result("Resumed "+self.folder.name,
+                "\n".join([str(self.folder),self.note,*self.hints()])))
+        if self.storage_error:
+            self.error(self.storage_error)
         self.input.setFocus()
         self.keys = []
         for seq, callback in [("Ctrl+O",self.choose), ("Ctrl+L",self.input.setFocus),
@@ -251,56 +269,6 @@ class Desk(QWidget):
         self.setWindowFlag(Qt.WindowStaysOnTopHint,enabled)
         self.show()
         self.pin.setText("Unpin" if enabled else "Keep on top")
-
-    def refresh_project(self):
-        name = self.folder.name if self.folder else "Choose folder"
-        self.project.setText("  "+self.project.fontMetrics().elidedText(name, Qt.ElideMiddle,127))
-        self.project.setToolTip(str(self.folder) if self.folder else "Choose a project folder")
-
-    def choose_folder(self):
-        if self.job:
-            return False
-        raw = QFileDialog.getExistingDirectory(self,"Choose project",str(self.folder or Path.home()))
-        if not raw:
-            return False
-        p = Path(raw)
-        if self.folder != p:
-            self.note = ""
-            self.clear()
-            self.show_result(core.Result("Project selected",str(p)+"\n\nTo keep this folder after closing, choose Project notes and save."))
-        self.folder = p
-        self.refresh_project()
-        return True
-
-    def ensure_folder(self):
-        return (self.folder and self.folder.is_dir()) or self.choose_folder()
-
-    def notes(self):
-        if self.job or not self.ensure_folder():
-            return
-        dlg = dialogs.Notes(self,self.folder,self.note)
-        if dlg.exec():
-            note = dlg.text.toPlainText()
-            try:
-                core.save_state(self.folder,note)
-                self.note = note
-                self.show_result(core.Result("Saved on this PC",str(self.folder)+"\n\n"+self.note))
-            except OSError as e:
-                self.error(e)
-
-    def forget(self):
-        if self.job:
-            return
-        if QMessageBox.question(self,"Forget project","Clear the remembered folder and notes? Files and reports will stay on disk.") == QMessageBox.Yes:
-            try:
-                core.save_state(None,"")
-            except OSError as e:
-                return self.error(e)
-            self.note, self.folder = "", None
-            self.refresh_project()
-            self.clear()
-            self.input.clear()
-            self.show_result(core.Result("Project forgotten","Saved notes and the project path have been cleared."))
 
     def open_target(self,key):
         try:
@@ -331,6 +299,8 @@ class Desk(QWidget):
                     path = core.REVIEWS
                 elif key=="library":
                     path = core.ROOT/"GridHex ECC Library.html"
+                elif key=="watched" and self.watched_report:
+                    path = self.watched_report
                 elif key=="report" and self.report:
                     path = self.report
                 elif key=="match" and self.matches:
@@ -455,6 +425,15 @@ class Desk(QWidget):
         text = self.input.toPlainText().strip()
         if key=="unsupported":
             self.show_result(core.Result("No action taken","Desk can check your files or open an app. Publishing, deletion and arbitrary commands are not available here."))
+        elif key=="projects":
+            self.saved_projects()
+        elif key=="watch":
+            if not self.watcher:
+                self.toggle_watch()
+        elif key=="stop":
+            self.stop_watch()
+        elif key=="deliver":
+            self.deliver(text)
         elif key=="doctor":
             self.begin("Checking local tools",core.doctor)
         elif key=="guide":
@@ -473,10 +452,11 @@ class Desk(QWidget):
             if not (self.paths and self.paths[0].suffix.lower() in core.MOVIES) and not self.choose("review"):
                 return
             paths = self.paths[:]
-            dlg = dialogs.Review(self,paths,core.ratio(text))
+            profile = self.profile if self.profile and all(p.is_relative_to(self.folder) for p in paths) else None
+            dlg = dialogs.Review(self,paths,core.ratio(text),profile,self.hints() if profile else [])
             if dlg.exec():
                 opts = dlg.options()
-                self.begin("Checking video and sound",lambda:core.review(paths,**opts))
+                self.begin("Checking video and sound",lambda:workspace.local_review(paths,opts,self.shelf,profile))
         elif key=="scene":
             if not (len(self.paths)==1 and self.paths[0].suffix.lower()==".blend") and not self.choose("scene"):
                 return
@@ -516,30 +496,35 @@ class Desk(QWidget):
     def ask(self):
         if self.job:
             return
-        dlg = dialogs.Send(self,self.input.toPlainText().strip(),self.last_text,self.note,self.image or self.sheet)
+        note = self.note if self.folder and all(p.is_relative_to(self.folder) for p in self.paths) else ""
+        dlg = dialogs.Send(self,self.input.toPlainText().strip(),self.last_text,note,self.image or self.sheet)
         if dlg.exec():
             opts = dlg.options()
             self.begin("Waiting for Codex",lambda:core.ask(*opts))
 
-    def begin(self,title,work,callback=None):
+    def begin(self,title,work,callback=None,progress=False):
         if self.job:
             return
         self.state.setText("●   "+title+"…")
         self.busy(True)
-        self.job = Worker(work,self)
+        self.job = Worker(work,self,progress)
+        self.job.update.connect(self.job_progress)
         self.job.finished.connect(lambda:self.done(callback))
         self.job.start()
 
+    def job_progress(self,message):
+        self.state.setText("●   "+message)
+
     def busy(self,value):
         for obj in [self.input,self.ai,self.go,self.mic,self.add,self.paste,self.chip,
-                    self.follow,self.listing,*self.tiles]:
+                    self.monitor,self.follow,self.markers,self.listing,*self.tiles]:
             obj.setEnabled(not value)
 
     def done(self,callback):
         prev = self.job
         self.job = None
         self.busy(False)
-        self.state.setText("●   Local tools")
+        self.state.setText("●   Watching exports" if self.watcher else "●   Local tools")
         if prev.error:
             self.error(prev.error)
         else:
@@ -548,6 +533,10 @@ class Desk(QWidget):
 
     def show_result(self,result):
         self.report, self.scene, self.matches = result.report, result.scene, result.matches
+        self.marker_input, self.linked_scene = result.timeline_input, result.linked_scene
+        self.markers.setVisible(bool(self.marker_input or self.linked_scene))
+        self.markers.setText("  Open scene" if self.linked_scene else "  Timeline")
+        self.markers.setToolTip("Open verified review scene in Blender" if self.linked_scene else "Create a new linked Blender sequence with review markers")
         if result.report:
             self.sheet = filmstrip(result.samples) if result.samples else None
             if self.sheet:
@@ -568,6 +557,30 @@ class Desk(QWidget):
             self.listing.setCurrentRow(0)
         self.follow.setVisible(bool(self.report or self.scene or self.matches))
         self.follow.setText("Open report ↗" if self.report else "Measure motion" if self.scene else "Use selection")
+
+    def make_timeline(self):
+        if self.job:
+            return
+        if self.linked_scene:
+            from studio import get_blender
+            try:
+                exe = get_blender()
+                if not exe or not self.linked_scene.is_file():
+                    return self.error("Blender or the saved scene is unavailable.")
+                subprocess.Popen([exe,"--disable-autoexec",str(self.linked_scene)],
+                                 creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+            except OSError as exc:
+                self.error(exc)
+        elif self.marker_input:
+            from .delivery import timeline
+            source = self.marker_input
+            report = self.report
+            def completed(pair):
+                dest,info = pair
+                cues = "\n".join(f"Frame {frame}   ·   {name}" for frame,name in info["markers"][:30])
+                self.show_result(core.Result("Timeline verified", f"{dest}\n\n{cues}\n\nKeep the original movie in place. The Blender file links to it.",
+                                             report=report, linked_scene=dest))
+            self.begin("Building a Blender timeline", lambda:timeline(*source), completed)
 
     def follow_result(self):
         if self.report:
@@ -607,9 +620,7 @@ def main():
     if sys.argv[1:]:
         files = [Path(arg) for arg in sys.argv[1:]]
         if len(files)==1 and files[0].is_dir():
-            desk.note = ""
-            desk.folder = files[0].resolve()
-            desk.refresh_project()
+            desk.switch(files[0])
         else:
             desk.attach(files)
     desk.show()

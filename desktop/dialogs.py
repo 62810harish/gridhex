@@ -45,7 +45,7 @@ def check(title, checked=False):
 
 
 class Review(Dialog):
-    def __init__(self, parent, paths, ratio):
+    def __init__(self, parent, paths, ratio, project=None, reminders=()):
         super().__init__(parent, "Review video" if len(paths)==1 else f"Review {len(paths)} videos")
         files = "\n".join(str(p) for p in paths)
         chosen = QPlainTextEdit()
@@ -69,6 +69,15 @@ class Review(Dialog):
         self.body.addWidget(self.audio)
         self.body.addWidget(self.frames)
         self.body.addWidget(label("Reports go to GridHex Reviews in your home folder. Your source videos stay intact.", "muted", True))
+        if project:
+            self.duration.setValue(project.seconds)
+            self.audio.setChecked(project.audio)
+            self.frames.setChecked(project.previews)
+            if not ratio:
+                self.aspect.setCurrentText(project.aspect)
+            self.body.addWidget(label(f"Using {project.folder.name} settings. This review saves flag categories locally.","orange",True))
+        if reminders:
+            self.body.addWidget(label("\n".join(reminders),"muted",True))
         self.actions("Run checks")
 
     def options(self):
@@ -78,16 +87,40 @@ class Review(Dialog):
 
 
 class Notes(Dialog):
-    def __init__(self, parent, folder, notes):
-        super().__init__(parent, "Remember this project")
-        self.body.addWidget(label(str(folder),"muted",True))
+    def __init__(self, parent, project):
+        from .projects import RATIOS
+        super().__init__(parent, "Project settings")
+        self.resize(555,525)
+        self.folder = project.folder
+        self.body.addWidget(label(str(self.folder),"muted",True))
         self.text = QPlainTextEdit()
-        self.text.setPlainText(notes)
-        self.text.setPlaceholderText("Example: English narration, 9:16, check the last line and leave room for the logo.")
+        self.text.setPlainText(project.note)
+        self.text.setPlaceholderText("Add preferences, e.g. keep the whole frame and listen to the last line.")
         self.body.addWidget(self.text)
-        self.body.addWidget(label("One folder and up to 4,000 characters are saved locally. A new saved project replaces the previous one. Keep secrets out of notes.", "muted", True))
-        self.actions("Save locally")
+        form = QFormLayout()
+        self.body.addLayout(form)
+        self.aspect = QComboBox()
+        self.aspect.addItems(RATIOS)
+        self.aspect.setCurrentText(project.aspect)
+        self.duration = QDoubleSpinBox()
+        self.duration.setRange(0,36000)
+        self.duration.setSpecialValueText("Any")
+        self.duration.setSuffix(" seconds")
+        self.duration.setValue(project.seconds)
+        form.addRow("Review ratio", self.aspect)
+        form.addRow("Duration", self.duration)
+        self.audio = check("Require audible sound",project.audio)
+        self.frames = check("Include local preview frames",project.previews)
+        self.body.addWidget(self.audio)
+        self.body.addWidget(self.frames)
+        self.body.addWidget(label("Stores this folder, up to 4,000 characters of notes, settings and the last 20 review flag lists locally. Each project is separate.","muted",True))
+        self.actions("Save project")
         self.text.textChanged.connect(lambda: self.start.setEnabled(len(self.text.toPlainText()) <= 4000))
+
+    def value(self):
+        from .projects import Project
+        return Project(self.folder, self.text.toPlainText(), self.aspect.currentText(),
+                       self.duration.value(), self.audio.isChecked(), self.frames.isChecked())
 
 
 class Send(Dialog):
@@ -204,3 +237,57 @@ class Motion(Dialog):
     def options(self):
         return (self.start_frame.value(), self.end_frame.value(), self.obj.currentText(),
                 self.ref.currentData(), self.tol.value(), self.bone.currentData(), self.mode.currentIndex()==1)
+
+
+class Projects(Dialog):
+    def __init__(self,parent,projects):
+        from PySide6.QtWidgets import QListWidget
+        super().__init__(parent,"Saved projects")
+        self.resize(650,440)
+        self.body.addWidget(label("Each project keeps its own notes, export targets and recent review patterns on this PC.", "muted",True))
+        self.items = QListWidget()
+        self.body.addWidget(self.items,1)
+        for project in projects:
+            self.items.addItem(f"{project.folder.name}   ·   {project.aspect}\n{project.folder}")
+        self.items.setCurrentRow(0)
+        self.items.itemActivated.connect(lambda *_: self.accept())
+        self.actions("Switch project")
+
+
+class Delivery(Dialog):
+    def __init__(self,parent,path,preset="9:16",previews=True):
+        from .delivery import PRESETS
+        super().__init__(parent,"Make delivery copies")
+        self.resize(565,495)
+        self.body.addWidget(label(str(path),"muted",True))
+        self.formats=QComboBox()
+        self.formats.addItems(["9:16    ·    Reel or Short    /    1080 × 1920",
+            "16:9    ·    Widescreen    /    1920 × 1080","Both    ·    Vertical + widescreen",
+            "4:5    ·    Portrait    /    1080 × 1350","1:1    ·    Square    /    1080 × 1080"])
+        self.formats.setCurrentIndex(PRESETS.index(preset) if preset in PRESETS else 0)
+        self.body.addWidget(self.formats)
+        self.body.addWidget(label("Fit the entire image and center it on black. Keep the original file. Each MP4 gets a separate quality check.","muted",True))
+        self.level=check("Level the audio toward −16 LUFS")
+        self.tail=check("Trim a short black AND silent ending in the copies")
+        self.frames=check("Include preview frames in the reports",previews)
+        for c in (self.level,self.tail,self.frames):
+            self.body.addWidget(c)
+        self.body.addWidget(label("Leave trimming off for intentional pauses or fades. A dark title can resemble black. Check the last word and credits after export.","muted",True))
+        self.body.addWidget(label("Saves to GridHex Deliveries in your home folder. No uploads.","orange",True))
+        self.actions("Create and verify")
+
+    def options(self):
+        from .delivery import PRESETS
+        return (PRESETS[self.formats.currentIndex()],self.level.isChecked(),
+                self.tail.isChecked(),self.frames.isChecked())
+
+
+class WatchFolder(Dialog):
+    def __init__(self,parent,project):
+        super().__init__(parent,"Watch new exports")
+        self.resize(545,380)
+        self.body.addWidget(label(str(project.folder),"muted",True))
+        self.body.addWidget(label("While Desk is open, automatically check new and changed movies directly in this folder. Existing unchanged clips and subfolders are skipped. Files are checked after size and time settle for at least 15 seconds.","",True))
+        self.body.addWidget(label("Checks use your saved project targets. No edits, online requests or posting. Each check creates a local report.","muted",True))
+        self.body.addWidget(label(f"Ratio    {project.aspect}     /     Audio    {'Required' if project.audio else 'Optional'}     /     Previews    {'On' if project.previews else 'Off'}","orange",True))
+        self.actions("Start watching")
