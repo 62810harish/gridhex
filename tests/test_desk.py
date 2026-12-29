@@ -155,8 +155,10 @@ class Desktop(unittest.TestCase):
         cls.qt = ui.application()
 
     def setUp(self):
-        with patch.object(core,"load_state",return_value=("","")):
-            self.desk = ui.Desk()
+        from desktop.projects import Shelf
+        store = TemporaryDirectory()
+        self.addCleanup(store.cleanup)
+        self.desk = ui.Desk(Shelf(store.name))
         self.desk.setAttribute(ui.Qt.WA_DontShowOnScreen)
         self.desk.show()
         self.qt.processEvents()
