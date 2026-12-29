@@ -1,4 +1,20 @@
-# GridHex ECC 3 · Evidence
+# GridHex ECC 4 · Evidence
+
+## V4 checks
+
+In a Windows trial, three live Codex reviewers received sampled frames and measurements from a four-second **SIGNAL 47** test clip. All three identified the title, orange shape, aspect mismatch and blank ending. They shared the measurements, so this tests the review workflow and their interpretation of the evidence. It does not measure independent detection from raw video.
+
+| Trial | Observed result |
+| --- | --- |
+| Original | 640 × 360, 25 fps, −32.25 LUFS, silence and a freeze from 3.00 seconds with black frames through 3.96 seconds |
+| Make copies with trim and leveling enabled | Both 1080 × 1920 and 1920 × 1080 outputs ran for 3 seconds at −15.97 LUFS. Both passed a fresh local check. |
+| Blender 5.2 handoff | The new scene reopened with 100 frames, two strips and a combined marker at frame 76, exactly 3.00 seconds into the source. |
+
+[Desktop tests](tests/test_v4.py) exercise project separation, issue history, folder monitoring, source changes, optional fixes and Blender markers. [Run the checks](DESKTOP.md#verification). Online responses are simulated in the repeatable suite. The separate live trial used three account calls.
+
+Desk supports a specific set of local actions. Browser buttons open destinations. Posting, scheduling and unrestricted control of other windows remain outside this release. The trial covers one synthetic clip and does not establish a universal quality score.
+
+## V3 archive
 
 V3 adds a Windows panel, file and project selection, one saved project note, OCR, one-shot dictation, launcher buttons, in-app Blender measurements, local video review and an optional online review dialog. [Desktop setup and limitations](DESKTOP.md)
 

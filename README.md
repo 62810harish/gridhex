@@ -1,10 +1,16 @@
-# GridHex ECC 3
+# GridHex ECC 4
 
-**Use GridHex Desk to check a video, inspect a Blender scene or read an error from another app on Windows.** The same kit includes a searchable library of 622 workflow references, a Codex skill and a text file for ChatGPT.
+**Check a cut, jump to problem frames in Blender and make vertical and widescreen copies on Windows.** The same kit includes a searchable library of 622 workflow references, a Codex skill and a text file for ChatGPT.
 
 [Download the ZIP](https://github.com/62810harish/gridhex/archive/refs/heads/main.zip) · [Desktop guide](DESKTOP.md) · [ChatGPT file](https://raw.githubusercontent.com/62810harish/gridhex/main/GridHex%20ECC%20for%20ChatGPT.txt) · [Evidence and limits](COMPARISON.md)
 
 ![GridHex Desk](desktop/desk.png)
+
+## From a rough cut to two exports
+
+1. Drop a movie onto GridHex Desk. **Check export** flags possible freezes, black frames and silence. For a single compatible movie with flagged intervals, **Timeline** builds a new Blender edit with markers at their starting frames.
+2. Click **Make copies** and choose **Both**. GridHex fits the entire picture on two black canvases, 1080 × 1920 and 1920 × 1080. Trimming and audio leveling are optional. Each copy gets a fresh check and a playable report.
+3. For repeat jobs, save your targets under **Project settings**. **Watch exports** checks new renders in that folder while the panel is open. Recurring issues become reminders for that project.
 
 ## First launch on Windows
 
